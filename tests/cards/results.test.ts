@@ -329,7 +329,7 @@ describe('Testing results file', () => {
 
         // Assert
         const htmlResult = await getRenderStringAsync(result);
-        expect(htmlResult).toMatch('<table> <tr> <td> Season<br /> <table><tr><td class="text-center"><ha-icon icon="mdi:alert-circle"></ha-icon> Error getting seasons <ha-icon icon="mdi:alert-circle"></ha-icon></td></tr></table><table><tr><td class="text-center"><ha-icon icon="mdi:car-speed-limiter"></ha-icon> Loading... <ha-icon icon="mdi:car-speed-limiter"></ha-icon></td></tr></table> </td> <td> Race<br /> <select name="selectedRace" @change="selectedRaceChanged"> <option value="0" ?selected=>Select race</option> </select> </td> </tr> </table>');
+        expect(htmlResult).toMatch('<table> <tr> <td> Season<br /> <table><tr><td class="text-center"><ha-icon icon="mdi:alert-circle"></ha-icon> Error getting seasons <ha-icon icon="mdi:alert-circle"></ha-icon><br /><a href="https://github.com/marcokreeft87/formulaone-card#home-assistant-server-side-requests" target="_blank" rel="noopener noreferrer">Data source troubleshooting</a></td></tr></table><table><tr><td class="text-center"><ha-icon icon="mdi:car-speed-limiter"></ha-icon> Loading... <ha-icon icon="mdi:car-speed-limiter"></ha-icon></td></tr></table> </td> <td> Race<br /> <select name="selectedRace" @change="selectedRaceChanged"> <option value="0" ?selected=>Select race</option> </select> </td> </tr> </table>');
     }),    
     test('Calling render with selectedSeason undefined', async () => {
         // Arrange
