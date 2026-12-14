@@ -4,7 +4,17 @@ import { ConstructorStanding, DriverStanding, Race, RaceTable, Root, Season } fr
 
 export default class ErgastClient extends ClientBase implements IClient {
 
-    baseUrl = 'https://api.jolpi.ca/ergast/f1';
+    private static readonly defaultBaseUrl = 'https://api.jolpi.ca/ergast/f1';
+    baseUrl: string;
+
+    constructor(baseUrl?: string) {
+      super();
+      this.baseUrl = baseUrl?.trim().replace(/\/+$/, '') || ErgastClient.defaultBaseUrl;
+    }
+
+    protected cacheKey(endpoint: string): string {
+      return this.baseUrl === ErgastClient.defaultBaseUrl ? endpoint : `${this.baseUrl}/${endpoint}`;
+    }
 
     async GetSchedule(season: number) : Promise<Race[]> {      
       const data = await this.GetData<Root>(`${season}.json`, true, 72);

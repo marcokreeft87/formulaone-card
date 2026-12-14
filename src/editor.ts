@@ -34,7 +34,8 @@ export class FormulaOneCardEditor extends EditorForm {
                     { label: "Only show date", configValue: "only_show_date", type: FormControlType.Switch },
                     { type: FormControlType.Filler },
                     { label: "Row limit", configValue: "row_limit", type: FormControlType.Textbox },
-                    { label: "Date locale", configValue: "date_locale", type: FormControlType.Textbox }
+                    { label: "Date locale", configValue: "date_locale", type: FormControlType.Textbox },
+                    { label: "API base URL", configValue: "api_base_url", type: FormControlType.Textbox }
                 ]
             },
             {

@@ -20,8 +20,13 @@ export interface IClient {
 export abstract class ClientBase {  
   abstract baseUrl: string;
 
+  protected cacheKey(endpoint: string): string {
+    return endpoint;
+  }
+
   async GetData<T>(endpoint: string, cacheResult: boolean, hoursBeforeInvalid: number): Promise<T> {
-    const localStorageData = localStorage.getItem(endpoint);
+    const cacheKey = this.cacheKey(endpoint);
+    const localStorageData = localStorage.getItem(cacheKey);
 
     if (localStorageData && cacheResult) {
       const item: LocalStorageItem = <LocalStorageItem>JSON.parse(localStorageData);
@@ -52,7 +57,7 @@ export abstract class ClientBase {
     }
 
     if (cacheResult) {
-      localStorage.setItem(endpoint, JSON.stringify(item));
+      localStorage.setItem(cacheKey, JSON.stringify(item));
     }
 
     return data;

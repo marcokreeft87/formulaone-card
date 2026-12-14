@@ -22,8 +22,8 @@ export abstract class BaseCard {
     constructor(parent: FormulaOneCard) {     
         this.config = parent.config;           
         this.hass = parent._hass;
-        this.client = this.config.source === F1DataSource.F1Sensor ? new F1SensorClient(this.hass, this.config.entity) : new JolpiClient();
-        this.resultsClient = new JolpiClient();
+        this.client = this.config.source === F1DataSource.F1Sensor ? new F1SensorClient(this.hass, this.config.entity) : new JolpiClient(this.config.api_base_url);
+        this.resultsClient = new JolpiClient(this.config.api_base_url);
         this.parent = parent;
         this.weatherClient = this.config.weather_options?.source ? new F1SensorClient(this.hass, this.config.entity) : new VCWeatherClient(this.config.weather_options?.api_key ?? '');
         this.imageClient = new ImageClient();

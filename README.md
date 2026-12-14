@@ -69,6 +69,7 @@ or added by clicking the "Add to lovelace" button on the HACS dashboard after in
 | type              | string        | **Required**                        | `custom:formulaonecard`                          |
 | source            | string        | 'jolpi'    |  The source you want to use for the card (jolpi/f1sensor). You will have to set the entity |
 | entity            | string        |            | Only required when using source: f1sensor. Set it to the entity that contains the data needed for the card. So for example when using driver_standings use entity: sensor.f1_driver_standings |
+| api_base_url      | string        | `https://api.jolpi.ca/ergast/f1` | Base URL for a Jolpica/Ergast-compatible API or proxy, without an endpoint |
 | card_type         | string        | **Required**                        | The type of card you want to display (driver_standings,constructor_standings,next_race,schedule,last_result,results,countdown)            |
 | title             | string        |                                     | The header of the card ( hidden when null or empty)            |
 | date_locale       | string        |                                     | Override the locale used for the date and time formatting. [Available options listed here](https://www.w3.org/International/O-charset-lang.html)|
@@ -95,6 +96,21 @@ or added by clicking the "Add to lovelace" button on the HACS dashboard after in
 | next_race_display | enum          |`date`                               | Show the date, time or both for the next race (date,time,datetime)    |
 | show_event_details | boolean      |`false`                              | Show the date of the next event (countdown) |
 | countdown_format | string         | d h m s                             | Determine which parts of the countdown is displayed, d (days), h (hours), m (minutes) or s (seconds) |
+
+If Jolpica blocks browser requests with a Cloudflare challenge, `api_base_url` can
+point to your own Jolpica-compatible server or proxy. The browser must be able to
+reach it, and a cross-origin server must allow CORS. An HTTPS dashboard also
+requires an HTTPS endpoint (or a same-origin path). The proxy must handle
+upstream authentication or User-Agent requirements; the card cannot set a
+browser's User-Agent. This option does not itself bypass the challenge, and
+must be set on each card. It also applies to historical results and season
+selectors when using `source: f1sensor`.
+
+```yaml
+type: custom:formulaone-card
+card_type: schedule
+api_base_url: https://your-server.example/ergast/f1
+```
 
 Team name clipping is opt-in. Set `clip_team_names: true` to remove only trailing
 `F1 Team` or `Team` (case-insensitive) in standings, results, and last year's

@@ -24,6 +24,37 @@ describe('Testing ergast client file', () => {
         localStorageMock.clear();     
     });
 
+    test('Default and custom base URLs are used for requests', async () => {
+        fetchMock.mockClear();
+        fetchMock.mockResponse(JSON.stringify({ MRData: scheduleData }));
+
+        await client.GetSchedule(2022);
+        await new ErgastClient(' https://example.com/ergast/f1/// ').GetSchedule(2022);
+        await new ErgastClient('/api/f1/').GetSchedule(2022);
+
+        expect(fetchMock.mock.calls.map(call => call[0])).toEqual([
+            'https://api.jolpi.ca/ergast/f1/2022.json',
+            'https://example.com/ergast/f1/2022.json',
+            '/api/f1/2022.json'
+        ]);
+    });
+
+    test('Cached data is isolated by custom base URL', async () => {
+        fetchMock.mockClear();
+        fetchMock.mockResponseOnce(JSON.stringify({ source: 'default' }));
+        fetchMock.mockResponseOnce(JSON.stringify({ source: 'one' }));
+        fetchMock.mockResponseOnce(JSON.stringify({ source: 'two' }));
+        const one = new ErgastClient('https://one.example/f1/');
+        const two = new ErgastClient('https://two.example/f1');
+
+        expect(await client.GetData('current.json', true, 24)).toEqual({ source: 'default' });
+        expect(await one.GetData('current.json', true, 24)).toEqual({ source: 'one' });
+        expect(await two.GetData('current.json', true, 24)).toEqual({ source: 'two' });
+        expect(await one.GetData('current.json', true, 24)).toEqual({ source: 'one' });
+        expect(await client.GetData('current.json', true, 24)).toEqual({ source: 'default' });
+        expect(fetchMock).toHaveBeenCalledTimes(3);
+    });
+
     test('Passing number to GetSchedule should return correct data', async () => { 
         // Arrange
         fetchMock.mockResponseOnce(JSON.stringify({ MRData : <Mrdata>scheduleData }));

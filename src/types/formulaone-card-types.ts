@@ -4,6 +4,7 @@ import { HTMLTemplateResult } from 'lit';
 export interface FormulaOneCardConfig extends LovelaceCardConfig {
     source: F1DataSource;
     entity?: string;
+    api_base_url?: string;
     show_icon?: boolean;
     title?: string;
     name?: string;
