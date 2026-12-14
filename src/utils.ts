@@ -149,7 +149,7 @@ export const getDriverName = (driver: Driver, config: FormulaOneCardConfig) => {
 }
 
 export const getApiErrorMessage = (dataType: string) => {
-    return html`<table><tr><td class="text-center"><ha-icon icon="mdi:alert-circle"></ha-icon> Error getting ${dataType} <ha-icon icon="mdi:alert-circle"></ha-icon></td></tr></table>`
+    return html`<table><tr><td class="text-center"><ha-icon icon="mdi:alert-circle"></ha-icon> Error getting ${dataType} <ha-icon icon="mdi:alert-circle"></ha-icon><br /><a href="https://github.com/marcokreeft87/formulaone-card#home-assistant-server-side-requests" target="_blank" rel="noopener noreferrer">Data source troubleshooting</a></td></tr></table>`
 }
 
 export const getApiLoadingMessage = () => {

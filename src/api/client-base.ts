@@ -24,6 +24,20 @@ export abstract class ClientBase {
     return endpoint;
   }
 
+  protected async fetchData<T>(endpoint: string): Promise<T> {
+    const response = await fetch(`${this.baseUrl}/${endpoint}`, {
+      headers: {
+        Accept: 'application/json',
+      }
+    });
+
+    if (!response || !response.ok) {
+      return Promise.reject(response);
+    }
+
+    return response.json();
+  }
+
   async GetData<T>(endpoint: string, cacheResult: boolean, hoursBeforeInvalid: number): Promise<T> {
     const cacheKey = this.cacheKey(endpoint);
     const localStorageData = localStorage.getItem(cacheKey);
@@ -39,17 +53,7 @@ export abstract class ClientBase {
       }
     }
 
-    const response = await fetch(`${this.baseUrl}/${endpoint}`, {
-      headers: {
-        Accept: 'application/json',
-      }
-    });
-
-    if (!response || !response.ok) {
-      return Promise.reject(response);
-    }
-
-    const data = await response.json();
+    const data = await this.fetchData<T>(endpoint);
 
     const item: LocalStorageItem = {
       data: JSON.stringify(data),

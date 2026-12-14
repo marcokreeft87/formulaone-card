@@ -97,14 +97,39 @@ or added by clicking the "Add to lovelace" button on the HACS dashboard after in
 | show_event_details | boolean      |`false`                              | Show the date of the next event (countdown) |
 | countdown_format | string         | d h m s                             | Determine which parts of the countdown is displayed, d (days), h (hours), m (minutes) or s (seconds) |
 
-If Jolpica blocks browser requests with a Cloudflare challenge, `api_base_url` can
-point to your own Jolpica-compatible server or proxy. The browser must be able to
-reach it, and a cross-origin server must allow CORS. An HTTPS dashboard also
-requires an HTTPS endpoint (or a same-origin path). The proxy must handle
-upstream authentication or User-Agent requirements; the card cannot set a
-browser's User-Agent. This option does not itself bypass the challenge, and
-must be set on each card. It also applies to historical results and season
-selectors when using `source: f1sensor`.
+### Home Assistant server-side requests
+
+If Jolpica blocks browser requests with a Cloudflare challenge, configure Home
+Assistant's built-in REST command to make requests with an identifying
+User-Agent. Add the following to `configuration.yaml` (if `rest_command` already
+exists, add only the command beneath it):
+
+```yaml
+rest_command:
+  formulaone_card_jolpica:
+    url: >-
+      https://api.jolpi.ca/ergast/f1/{{ endpoint if endpoint is defined and endpoint is match('^[A-Za-z0-9_/]+[.]json([?]limit=200)?$') else 'invalid.json' }}
+    method: GET
+    headers:
+      User-Agent: "formulaone-card/1.14.12"
+      Accept: "application/json"
+```
+
+Restart Home Assistant and refresh the browser. The card automatically uses
+`rest_command.formulaone_card_jolpica` when available; no per-card change is
+needed. Keep the User-Agent version up to date when upgrading the card. Home
+Assistant must be able to reach Jolpica and the dashboard user must be allowed
+to call the REST command. A server-side request cannot guarantee access if
+Jolpica also blocks the Home Assistant server.
+
+Without this command, the card continues to request Jolpica directly from the
+browser, which may be blocked. Alternatively, `api_base_url` points a card to
+your own Jolpica-compatible server or proxy and takes precedence over the REST
+command. The browser must be able to reach it, and a cross-origin server must
+allow CORS. An HTTPS dashboard also requires an HTTPS endpoint (or a same-origin
+path). The proxy must handle upstream User-Agent requirements; the card cannot
+set the browser's User-Agent. This option must be set on each card. Both methods
+also apply to historical results and season selectors with `source: f1sensor`.
 
 ```yaml
 type: custom:formulaone-card

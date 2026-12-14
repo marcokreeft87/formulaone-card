@@ -1,4 +1,5 @@
 import { getRefreshTime } from '../utils';
+import { HomeAssistant } from 'custom-card-helpers';
 import { ClientBase, IClient } from './client-base';
 import { ConstructorStanding, DriverStanding, Race, RaceTable, Root, Season } from './f1-models';
 
@@ -7,13 +8,39 @@ export default class ErgastClient extends ClientBase implements IClient {
     private static readonly defaultBaseUrl = 'https://api.jolpi.ca/ergast/f1';
     baseUrl: string;
 
-    constructor(baseUrl?: string) {
+    constructor(baseUrl?: string, private hass?: HomeAssistant) {
       super();
       this.baseUrl = baseUrl?.trim().replace(/\/+$/, '') || ErgastClient.defaultBaseUrl;
+      this.useHomeAssistant = !baseUrl?.trim() && !!hass?.services?.rest_command?.formulaone_card_jolpica;
     }
+
+    private useHomeAssistant: boolean;
 
     protected cacheKey(endpoint: string): string {
       return this.baseUrl === ErgastClient.defaultBaseUrl ? endpoint : `${this.baseUrl}/${endpoint}`;
+    }
+
+    protected async fetchData<T>(endpoint: string): Promise<T> {
+      if (!this.useHomeAssistant) {
+        return super.fetchData<T>(endpoint);
+      }
+
+      const result = await this.hass.callWS<{ response: { status: number; content: unknown } }>({
+        type: 'call_service',
+        domain: 'rest_command',
+        service: 'formulaone_card_jolpica',
+        service_data: { endpoint },
+        return_response: true
+      });
+      const response = result?.response;
+      if (!response || response.status < 200 || response.status >= 300) {
+        throw new Error(`Jolpica request failed (HTTP ${response?.status ?? 'unknown'})`);
+      }
+      const data = typeof response.content === 'string' ? JSON.parse(response.content) : response.content;
+      if (!data || typeof data !== 'object' || !('MRData' in data)) {
+        throw new Error('Jolpica returned an invalid response');
+      }
+      return data as T;
     }
 
     async GetSchedule(season: number) : Promise<Race[]> {      
