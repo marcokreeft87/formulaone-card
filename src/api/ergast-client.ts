@@ -33,7 +33,7 @@ export default class ErgastClient extends ClientBase implements IClient {
         return_response: true
       });
       const response = result?.response;
-      if (!response || response.status < 200 || response.status >= 300) {
+      if (!response || typeof response.status !== 'number' || response.status < 200 || response.status >= 300) {
         throw new Error(`Jolpica request failed (HTTP ${response?.status ?? 'unknown'})`);
       }
       const data = typeof response.content === 'string' ? JSON.parse(response.content) : response.content;

@@ -47,10 +47,17 @@ describe('Jolpica Home Assistant transport', () => {
         { status: 403, content: '<html>challenge</html>' },
         { status: 429, content: { MRData: schedule } },
         { status: 200, content: '<html>challenge</html>' },
-        { status: 200, content: { message: 'invalid' } }
+        { status: 200, content: { message: 'invalid' } },
+        { content: { MRData: schedule } }
     ])('rejects invalid upstream response %# without caching', async (response) => {
         callWS.mockResolvedValueOnce({ response });
         await expect(new ErgastClient(undefined, hass).GetSchedule(2022)).rejects.toBeDefined();
+        expect(storage.getItem('2022.json')).toBeUndefined();
+    });
+
+    test('propagates Home Assistant service errors without caching', async () => {
+        callWS.mockRejectedValueOnce(new Error('service unavailable'));
+        await expect(new ErgastClient(undefined, hass).GetSchedule(2022)).rejects.toThrow('service unavailable');
         expect(storage.getItem('2022.json')).toBeUndefined();
     });
 
