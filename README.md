@@ -122,13 +122,28 @@ Assistant must be able to reach Jolpica and the dashboard user must be allowed
 to call the REST command. A server-side request cannot guarantee access if
 Jolpica also blocks the Home Assistant server.
 
+#### Diagnosing continued 403 responses
+
+The challenge may depend on the network's public IP or request rate, not only
+the User-Agent. Compare the same endpoint (for example,
+`https://api.jolpi.ca/ergast/f1/current.json`) from the browser's Network
+panel, from a command-line client on the Home Assistant host, and from another
+network. Check whether each response is JSON or a Cloudflare challenge, along
+with its HTTP status and response headers. If it only fails from one network,
+that network's egress IP or traffic pattern is a likely factor; the REST
+command does not change Home Assistant's egress IP. If requests fail from all
+networks, compare the response details and request headers before concluding
+that IP reputation is the cause. Avoid assuming that changing the User-Agent
+or rotating IPs will bypass a Cloudflare challenge.
+
 Without this command, the card continues to request Jolpica directly from the
 browser, which may be blocked. Alternatively, `api_base_url` points a card to
 your own Jolpica-compatible server or proxy and takes precedence over the REST
 command. The browser must be able to reach it, and a cross-origin server must
 allow CORS. An HTTPS dashboard also requires an HTTPS endpoint (or a same-origin
-path). The proxy must handle upstream User-Agent requirements; the card cannot
-set the browser's User-Agent. This option must be set on each card. Both methods
+path). The proxy must handle upstream User-Agent requirements and must have
+working access to Jolpica; the card cannot set the browser's User-Agent or
+change the proxy's egress IP. This option must be set on each card. Both methods
 also apply to historical results and season selectors with `source: f1sensor`.
 
 ```yaml
